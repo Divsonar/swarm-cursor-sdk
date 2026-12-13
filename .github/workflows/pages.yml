@@ -1,0 +1,114 @@
+name: Deploy documentation and recorded demos
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - name: Check out the reviewed static site
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 316bc911d0fc4c57da5e3516dec56fba43cc305f
+          path: published
+          persist-credentials: false
+
+      - name: Read the Pages configuration
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Assemble and verify the public file list
+        shell: python
+        run: |
+          from hashlib import sha256
+          from pathlib import Path
+
+          source = Path('published')
+          output = Path('_site')
+          files = {
+              'core/cursor.js': '03596dc2c465ddc0f7875d2d4c0613908656a245c8ad9ba8045ba85858736d7c',
+              'core/host.js': 'f0d63f0af6ad5b2d2cbe1546cf44cc97505665a5604199339b9394bf8942c083',
+              'core/index.js': '816b5070f3543980c6cea98dfea9b4254ab152ef5baab03851d5f026544b1cdd',
+              'core/projection.js': 'ad60c555eb05fe8ec49cd71d5ce2d814123415f5455738dfacedfc7cbd58c61e',
+              'core/targets.js': 'd8d209242f0a304e94c272b0591f95950fd1d3b93be438f6fc222679dce34173',
+              'core/types.js': '57b32876ff8e4bd63624e268e47c57ecf6d59a2c973c35efad0aad420609bf3f',
+              'credits.txt': '47e558c5204e4d4d8361de6d26ecbf7078eef9ef78f8e16e11165b82e6147c26',
+              'docs.css': 'ab9be6ee9d2b2bc017c001fc41037fe60e5f36045063ce628d7f49650bad3e34',
+              'docs/index.html': '8dee81e2e78b35633e377216f4b0e3e168b8762aa87cf11f584d63e4f72e5439',
+              'harbor-dispatch.webm': 'd068f48beaa42ce66d90dff415542066dc79b7398bb70972530b1c8a96efccf5',
+              'home/assembly-compact.webm': 'ef4f568fd427c5074b2b8755d267de5bc7c44f9c225817f6696ea772526cf66e',
+              'home/assembly-laptop.webm': 'f5174989311bd62715a4e81e3eb7039a8460839f5c62268448d53f96794abf1f',
+              'home/assembly-phone.webm': '0b28030b5505ea357d8a6891f038c14be558b2c2ed6e43db056d5d9b639ea56e',
+              'home/assembly-square.webm': 'fecf961c65637970a28c9198872249ed7138fec602fa312e18cd348f4a509bd7',
+              'home/assembly-tablet.webm': '13e7bd7ea803860e38457aace7ba49f62f0e352bc017bdeb257552a2464c49cf',
+              'home/assembly-wide.webm': '9e52994a06ede3872b470824812b3d55d760dbfed6814f6100c963ec6abcc22b',
+              'home/assembly.js': '000a71086352eca4c86ec914f2203774792fc970e52b04e5b2ac86019ff6a3f6',
+              'home/assembly.webm': 'b0bd61529091f2e8eee0bd1a801abf4c03d8b3f9a9f39c7daa49e2e081e1a3f4',
+              'home/convergence.svg': '04341dde32224063996afa6b3e7cf1e45519a2187c7366518607f85eaf8543f4',
+              'home/dispatch-mid.webm': 'eea065348e4c90ddf21848956a2cdcbfc2da31248c0440c7e0a049cdb4148e8d',
+              'home/dispatch-phone.webm': '8b8e9fb19d40514ecaea5dccf86be78587808b8983c745c0dcba308a48249131',
+              'home/dispatch.webm': 'de43bccd7c60edb0c743d920389bac62d25259bed96c7b96809701d83575f930',
+              'home/edit.js': '0c7666c29546cb6ff2a1b2d236935d9d9c3cf46d5cce3e0e8c7c036353925635',
+              'home/exhibit.css': '0dfcd5f4c378fcbe6016ec3695b671497081c77ef62988a678c3f847043379a9',
+              'home/exhibit.js': 'cbb19b4d1e054fd9213fd2323f41d8c8a081ded022c9ea5e42a5622af39417f2',
+              'home/favicon.svg': 'eeae7bb812e8b055410a6039146b294f8326603ec497e2ec990c9f60394eb8db',
+              'home/gallery.webp': '4e7a78f349f76cb9862d9ccfac964e638fbab41a640f33bc953b4f0553daed60',
+              'home/headline.js': '2b15171dc0c852fe67de972441c364b3e90f6fa53f695635bb781222bb456202',
+              'home/intertight-OFL.txt': '50240ab035cf1b6b3307940235481d515c4b6de3ab1fa843dbe59e7892cb9d58',
+              'home/intertight.woff2': '77fefe8ca19b9f69b5284832c519e0493127c1f091f0a8936884be7721c4e618',
+              'home/landing.css': 'be8a0504a842c6d391f1ba615662691beec67d4f8fbf941bb55bf0cd7f3a5ee7',
+              'home/portrait.webp': '7c9ef339b27d31736c0ca7dc399d26f02d6d9c42bc09817aa2445c79955cbf6b',
+              'home/resume.webm': '187a9199c5f45bc3ac5d7ecfe44ce6ab1d48c4a42f0ee84a6336770db4c354f1',
+              'home/studio.jpg': '787d72482f3989fd6197b3fa2959c89ad8ca93bcf730229bd19756bee523043b',
+              'home/studio.webm': 'b2bb6967b3178c41e5a43ad40c4cbd885b5f8429d86f0d69d092d35ebe912b74',
+              'index.html': '82e98d0d134554f2b63773fdf8f903d8be0ee5b71c8f1132fa96a03e2d3058e0',
+              'quickstart.html': '3ead732ed1cef4bd754be4258c0b4111b9cb73dc1ff94c585fd056bd47ab98cf',
+              'setup.txt': '92aa2796b74c0a34f9b7840b7a31b1284bde6b9c2178cdfb4e47d32a0ba6d1b4',
+              'tally.js': '9dff47a98fd4494ef026b6bfff782bb899842f5460579ae9f05782bd1e8aa128',
+          }
+          for name, expected in files.items():
+              item = source / name
+              if item.is_symlink() or item.resolve() != source.resolve() / name or not item.is_file():
+                  raise SystemExit(f'Invalid file: {name}')
+              content = item.read_bytes()
+              if sha256(content).hexdigest() != expected:
+                  raise SystemExit(f'Unexpected content: {name}')
+              dest = output / name
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              dest.write_bytes(content)
+          actual = {p.relative_to(output).as_posix() for p in output.rglob('*') if p.is_file()}
+          if actual != set(files):
+              raise SystemExit('Unexpected files in the Pages artifact')
+          print(f'Verified {len(files)} static files')
+
+      - name: Upload the static site
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

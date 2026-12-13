@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Swarm Cursor SDK · Show the work.</title>
+  <meta name="description" content="Give your agents visible cursors that follow real changes in your app. Watch recorded examples of named cursors and replay.">
+  <meta name="theme-color" content="#08090d">
+  <meta property="og:title" content="Swarm Cursor SDK · Show the work.">
+  <meta property="og:description" content="See how named cursors follow your agents’ work in the browser.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="./home/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="./home/intertight.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./setup.txt" as="fetch" crossorigin>
+  <link rel="stylesheet" href="./home/landing.css">
+  <link rel="stylesheet" href="./home/exhibit.css">
+  <script type="module" src="./home/exhibit.js"></script>
+  <script type="module" src="./home/assembly.js"></script>
+</head>
+<body class="home">
+  <header class="convergence" id="top" data-playback="loading">
+    <div class="gallery" aria-hidden="true">
+      <picture>
+        <source media="(max-aspect-ratio: 50/47), (max-width: 539px)" srcset="./home/portrait.webp">
+        <img src="./home/gallery.webp" alt="" fetchpriority="high">
+      </picture>
+      <video id="assembly-film" muted playsinline disablepictureinpicture preload="none"></video>
+    </div>
+    <nav aria-label="Main">
+      <a class="brand" href="./">
+        <span class="symbol" aria-hidden="true"></span>Swarm Cursor<span class="edition">SDK</span>
+      </a>
+      <div class="links">
+        <a href="#examples">Examples</a>
+        <a href="./docs/">Documentation<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      </div>
+    </nav>
+    <div class="pitch">
+      <div class="statement">
+        <h1>
+          <span class="sr">Show the work.</span>
+          <span class="headline" aria-hidden="true">Show the <span class="line"><span class="run"><span id="word">work</span><i class="caret"></i><span class="period">.</span></span></span></span>
+        </h1>
+        <p>Give your agents visible cursors that follow the work happening in your app.</p>
+      </div>
+      <div class="actions">
+        <button type="button" class="copy" aria-label="Copy setup for your coding agent" id="copy" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><g class="sheets"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M4 16H3V3h12v1"/></g><path class="check" d="m4 12 5 5L20 6" pathLength="1"/></svg>
+          <span class="copy-label">Copy setup for your coding agent</span>
+          <span class="receipt" aria-hidden="true"><b>Copied</b><span>Paste into your coding agent</span></span>
+        </button>
+        <a class="watch" href="#movie" aria-label="Watch demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 5 11 7-11 7Z"/></svg><span>Watch demo</span></a>
+      </div>
+    </div>
+    <div class="strip" aria-label="Assembly playback" role="group">
+      <div class="kind">Recorded demo</div>
+      <div class="transport" hidden>
+        <button id="assemble" type="button" aria-label="Replay assembly">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="again" d="M3.5 5v6h6M3.8 10a8.5 8.5 0 1 1 2 7.8"/>
+            <path class="hold" d="M8 6v12M16 6v12"/>
+            <path class="resume" d="m7 5 11 7-11 7Z"/>
+          </svg>
+          <span>Replay</span>
+        </button>
+        <div class="ruler">
+          <input type="range" id="assembly" title="Seek through the recorded assembly" min="0" max="1000" step="1" value="1000" aria-label="Scrub the assembly recording" aria-describedby="scrub-help">
+          <span class="sr" id="scrub-help">Drag or use the arrow keys to seek through the recording. Home shows the separated pieces. End shows the assembled mark.</span>
+        </div>
+        <span class="counter" aria-hidden="true">05.29 s</span>
+        <button id="words" type="button" aria-label="Pause headline" title="Pause headline">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2.5 18 5-12 5 12M4.5 14h6"/><path class="holding" d="M17 8v8m4-8v8"/><path class="continuing" d="M16 7l6 5-6 5Z"/></svg>
+          <span>Pause text</span>
+        </button>
+      </div>
+      <a class="still" href="#movie">Watch the recording <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6v12h12m-5-5 5 5-5 5"/></svg></a>
+    </div>
+  </header>
+  <main>
+    <div id="copy-note" role="status" class="sr" aria-atomic="true"></div>
+    <section class="fallback" hidden aria-label="Manual copy">
+      <label for="setup">Clipboard unavailable. Select the setup text and copy it.</label>
+      <button type="button" id="select-text">Select all</button>
+      <textarea id="setup" readonly rows="8" spellcheck="false"></textarea>
+      <a href="./setup.txt" hidden>Open the setup text</a>
+    </section>
+    <section class="exhibit" id="demo" aria-labelledby="demo-title">
+      <div class="demo-intro" id="one-visible-edit" role="group" aria-labelledby="edit-title">
+        <div class="edit-copy">
+          <h2 id="edit-title">One visible edit</h2>
+          <p>Let users see what your agents changed, right where it happened.</p>
+          <p>Add named cursors and replay to your app without building the animation system yourself.</p>
+        </div>
+        <div class="dispatch-preview" role="group" aria-label="Harbor Dispatch recorded edit">
+          <video id="dispatch-film" muted playsinline disablepictureinpicture aria-hidden="true" preload="none"></video>
+          <div class="dispatch-bar">
+            <strong><svg viewBox="0 0 26 20" aria-hidden="true"><path d="M0 1h6v6h14V1h6v18h-6v-6H6v6H0z"/></svg>Harbor Dispatch</strong>
+            <button type="button" class="edit-replay" aria-label="Replay edit recording" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5v6h6M3.8 10a8.5 8.5 0 1 1 2 7.8"/></svg>Replay edit
+            </button>
+          </div>
+          <dl class="shipment">
+            <div class="shipment-id">
+              <dt>Shipment</dt>
+              <dd>HD-4073</dd>
+            </div>
+            <div>
+              <dt>Packed</dt>
+              <dd class="shipment-count" data-field="packed">12 of 12</dd>
+            </div>
+            <div>
+              <dt>Status</dt>
+              <dd class="shipment-status" data-field="status">Ready to ship</dd>
+            </div>
+          </dl>
+          <span class="sr" role="status" aria-atomic="true"></span>
+        </div>
+        <script type="module" src="./home/edit.js"></script>
+      </div>
+      <h2 id="demo-title">See the SDK in action<span>.</span></h2>
+      <figure>
+        <div class="player">
+          <video id="movie" playsinline muted preload="metadata" width="1920" height="1080" poster="./home/studio.jpg" src="./home/studio.webm" aria-label="Named cursors build a portfolio in Swarm Studio" aria-describedby="caption"></video>
+          <button id="start-film" aria-label="Play Swarm Studio demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z"/></svg></button>
+          <div class="controls">
+            <button class="icon" id="play" aria-label="Play recording"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="m7 4 13 8-13 8Z"/><path class="pause" d="M7 5v14M17 5v14"/></svg></button>
+            <output id="time" aria-live="off">0:00</output>
+            <input type="range" id="seek" aria-label="Recording time" min="0" max="1000" step="1" value="0">
+            <output id="duration" aria-live="off">–:––</output>
+            <select id="rate" aria-label="Video playback rate"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+            <button id="expand" class="icon" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+          </div>
+        </div>
+        <figcaption id="caption">
+          <span>Swarm Cursor SDK running inside an app. <a class="runtime-note" href="./docs/#showcases">About these recordings</a></span>
+          <a href="./home/studio.webm" aria-label="Save recording" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Save recording</span></a>
+        </figcaption>
+        <p class="video-note" role="status" hidden></p>
+      </figure>
+    </section>
+    <section id="examples" aria-labelledby="examples-title">
+      <h2 id="examples-title">Examples<span>.</span></h2>
+      <div class="cases">
+        <a class="case" href="./harbor-dispatch.webm">
+          <svg class="diagram" viewBox="0 0 86 78" aria-hidden="true"><path d="m21 26 23-12 23 12v28L44 66 21 54Zm0 0 23 12 23-12M44 38v28M33 20l22 12v10l5-3v-9L38 17"/><path class="glint" d="M27 47v4l8 4M59 47l-6 3"/></svg>
+          <h3>Harbor Dispatch</h3>
+          <p>Update a shipment and its packed count in a single save.</p>
+          <span>Watch recording<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></span>
+        </a>
+        <a class="case" href="#movie" id="play-studio">
+          <svg class="diagram" viewBox="0 0 86 78" aria-hidden="true"><rect x="13" y="16" width="60" height="46" rx="4"/><path d="M13 26h60M20 21h1m4 0h1m4 0h1M21 54V34h20M21 40h17m-17 6h12"/><path class="glint" d="M48 34h17v20H48zM48 51l7-7 4 4 6-6"/></svg>
+          <h3>Swarm Studio</h3>
+          <p>Watch a swarm turn a blank page into an architecture portfolio.</p>
+          <span>Play recording<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 5 11 7-11 7Z"/></svg></span>
+        </a>
+        <a class="case" href="./home/resume.webm">
+          <svg class="diagram" viewBox="0 0 86 78" aria-hidden="true"><path d="M28 13h31l6 6v39H28zM59 13v7h6M22 21v43h35M36 26h10M36 32h20M36 38h20"/><path class="glint" d="M36 47h1m5 0h14M36 52h1m5 0h8"/></svg>
+          <h3>Swarm Resume</h3>
+          <p>Keep a cursor on the same bullet as an edit moves it to another page.</p>
+          <span>Watch recording<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></span>
+        </a>
+      </div>
+    </section>
+    <section class="handoff" aria-labelledby="setup-title">
+      <div>
+        <h2 id="setup-title">Bring it to your project<span>.</span></h2>
+        <p><a href="https://github.com/Divsonar/swarm-cursor-sdk/releases/tag/v0.3.1">Swarm Cursor SDK v0.3.1</a> · <a href="./quickstart.html">Try the built-in cursor</a><br>The SDK source is publicly viewable. No license is granted.</p>
+      </div>
+      <button type="button" class="copy" aria-label="Copy setup for your coding agent" id="copy-setup" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><g class="sheets"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M4 16H3V3h12v1"/></g><path class="check" d="m4 12 5 5L20 6" pathLength="1"/></svg>
+          <span class="copy-label">Copy setup for your coding agent</span>
+          <span class="receipt" aria-hidden="true"><b>Copied</b><span>Paste into your coding agent</span></span>
+        </button>
+    </section>
+  </main>
+  <footer>
+    <a class="brand" href="#top"><span class="symbol" aria-hidden="true"></span>Swarm Cursor<span class="edition">SDK</span></a>
+    <div>
+      <a href="./docs/">Documentation</a>
+      <a href="./docs/#reference">API reference</a>
+      <a href="#top">Back to top <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></a>
+    </div>
+    <span><a href="./credits.txt">© Divsonar · Credits</a></span>
+  </footer>
+</body>
+</html>

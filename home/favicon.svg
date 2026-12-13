@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <title>Swarm Cursor</title>
+  <style>svg{fill:#080b10}@media(prefers-color-scheme:dark){svg{fill:#fff}}</style>
+  <path d="M0 1 1 0 15 4 16 5 16 7 10.5 9 9 7.5 12 6.5 4 4 1 5Z"/>
+  <path d="M.75 6.25 4.25 5 6.5 12 7.5 9 9 10.5 7 16 5 16 4 15Z"/>
+  <path d="M11.5 10 14 9 16 11 16 12 12 16 11 16 9 14 10 11.5 11 12.5 12.5 11Z"/>
+</svg>

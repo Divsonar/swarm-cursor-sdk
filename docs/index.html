@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swarm Cursor 0.3.1 — Browser library reference</title>
+<link rel="stylesheet" href="../docs.css">
+<link rel="icon" href="../home/favicon.svg">
+</head>
+<body>
+<div class="related"><a href="../">Swarm Cursor</a> &raquo; <a href="../docs/">0.3.1 documentation</a> &raquo; Browser library reference <a class="next" href="../quickstart.html">Built-in example &raquo;</a></div>
+<div class="document">
+<aside><h2>Table of Contents</h2>
+<nav aria-label="Contents">
+<a href="#install">Installation</a>
+<a href="#quickstart">Quickstart</a>
+<a href="#original">Use the original runtime</a>
+<a href="#showcases">About the recordings</a>
+<a href="#reference">API reference</a>
+<ul><li><a href="#mount">mount()</a></li><li><a href="#controller">Controller methods</a></li><li><a href="#effects">hostEffects()</a></li><li><a href="#renderer">Renderers</a></li></ul>
+<a href="#events">Events</a>
+<a href="#targets">Targeting</a>
+<a href="#replay">Replay and timing</a>
+<a href="#trouble">Troubleshooting</a>
+</nav>
+<h2>Examples</h2>
+<a href="../harbor-dispatch.webm">Shipment update</a>
+<a href="../#movie">Studio recording</a>
+<a href="../home/resume.webm">A4 pagination</a>
+</aside>
+<main>
+<h1>Swarm Cursor 0.3.1</h1>
+<p><code>@divsonar/swarm-cursor</code> is a browser library for visualizing changes after an application commits them. The application supplies the target resolver and chooses how to present each change. It owns the data, history and save operation.</p>
+<h2 id="install">Installation<a class="anchor" href="#install">¶</a></h2>
+<p><strong>The SDK source is publicly viewable. No license is granted.</strong></p>
+<p>For authorized use, download the <a href="https://github.com/Divsonar/swarm-cursor-sdk/releases/download/v0.3.1/divsonar-swarm-cursor-0.3.1.tgz">package</a> and <a href="https://github.com/Divsonar/swarm-cursor-sdk/releases/download/v0.3.1/SHA256SUMS">SHA256SUMS</a> from <a href="https://github.com/Divsonar/swarm-cursor-sdk/releases/tag/v0.3.1">GitHub Release v0.3.1</a>. Verify the SHA-256 below, place the package in <code>vendor/</code> and run this from the project root beside <code>package.json</code>.</p>
+<pre>pnpm add --offline --ignore-scripts ./vendor/divsonar-swarm-cursor-0.3.1.tgz</pre>
+<p>SHA-256 &nbsp; <code>62088e2e67928f8da024a73dba9e675d52647ac4aa26ae54da631e74dd8298fb</code></p>
+<h2 id="quickstart">Quickstart<a class="anchor" href="#quickstart">¶</a></h2>
+<p>Save this as <code>index.html</code> beside <code>node_modules</code> in a new project, then serve it with your development server. Click <strong>Add one</strong> and then <strong>Replay</strong>. The Review cursor should point to the count twice while the count increases once.</p>
+<pre>&lt;!doctype html&gt;
+&lt;button id="save"&gt;Add one&lt;/button&gt;
+&lt;output id="count"&gt;0&lt;/output&gt;
+&lt;button id="again" disabled&gt;Replay&lt;/button&gt;
+&lt;script type="module"&gt;
+  import { mount, cursorRenderer } from './node_modules/@divsonar/swarm-cursor/core/index.js'
+
+  const find = id =&gt; document.getElementById(id)
+  const swarm = mount({ resolve: find, renderer: cursorRenderer({ label: 'Review' }) })
+  const count = find('count')
+  count.value = localStorage.getItem('edit-count') || '0'
+
+  find('save').onclick = async () =&gt; {
+    const id = String(Number(count.value) + 1)
+    localStorage.setItem('edit-count', id)
+    count.value = id
+    const result = await swarm.feed({ type: 'committed', id, kind: 'text', target: 'count' })
+    find('again').disabled = result.status !== 'played'
+  }
+  find('again').onclick = () =&gt; swarm.replay()
+&lt;/script&gt;</pre>
+<p>In a bundled app import <code>mount</code> and <code>cursorRenderer</code> from <code>@divsonar/swarm-cursor</code>. To try the included browser test instead, run the command below with Node.js 24 or later and open the address it prints. Select <strong>Built-in cursor</strong> and click <strong>Run smoke test</strong>.</p>
+<pre>node ./node_modules/@divsonar/swarm-cursor/smoke/serve.mjs</pre>
+<h2 id="original">Use the original runtime<a class="anchor" href="#original">¶</a></h2>
+<p>This optional adapter works with <a href="https://github.com/DhvanilPatel/swarm-cursors/blob/eef4b5e38dcfe30064d5272d8ce5ee738d855f80/swarm-rebuild/swarm.js">Dhvanil Patel’s pinned Swarm Rebuild</a>, a Chrome extension script. The adapter accepts only this exact extension file. Credit goes to <a href="https://github.com/califa/swarm-site">Joel Califa’s original Swarm</a>. Public source access grants no reuse rights.</p>
+<ol><li><strong>Get permission and the official file.</strong> If authorized, <a href="https://raw.githubusercontent.com/DhvanilPatel/swarm-cursors/eef4b5e38dcfe30064d5272d8ce5ee738d855f80/swarm-rebuild/swarm.js" rel="noreferrer">download the raw swarm.js from GitHub</a> and save it unmodified outside your project.</li>
+<li><strong>Supply the local file.</strong> In the included browser test, select <strong>Original runtime</strong> and choose your file. It stays in the browser.</li>
+<li><strong>Run the smoke test.</strong> Click <strong>Run smoke test</strong> and confirm one cursor visit, one replay and a single save.</li></ol>
+<p>In a bundled app, call this helper with a file input after the user chooses a file. Show failures as text, keep the current mount until the next one is ready and dispose the old controller when switching.</p>
+<pre>import { mount } from '@divsonar/swarm-cursor'
+import { originalRenderer } from '@divsonar/swarm-cursor/original'
+
+async function useOriginal(input) {
+  const file = input.files[0]
+  if (!file) throw new Error('Choose an authorized swarm.js file.')
+  const renderer = await originalRenderer(file)
+  return mount({ renderer, resolve: key =&gt; document.getElementById(key) })
+}</pre>
+<p>Never retrieve a website bundle as a substitute, or upload, commit or deploy the supplied file without appropriate permission. The optional runtime and artwork are outside the SDK.</p>
+<h2 id="showcases">About the recordings<a class="anchor" href="#showcases">¶</a></h2>
+<p>The homepage assembly, shipment edit and showcase videos are recordings of the original runtime in use. The release includes a separate built-in renderer. <a href="../quickstart.html">Try it on a saved tally</a> to see the default cursor and replay. The optional adapter does not reproduce the full showcase.</p>
+<p>Holden Han / Divsonar created the SDK, built-in renderer and adapter. See the <a href="../credits.txt">credits</a> and <a href="https://github.com/Divsonar/swarm-cursor-sdk/blob/v0.3.1/NOTICE.md">notices</a>.</p>
+<h2 id="reference">API reference<a class="anchor" href="#reference">¶</a></h2>
+<h3 id="mount"><code>mount(options) → Swarm</code></h3>
+<p>Create a controller after the document body is available. Each controller has its own playback queue, targets and in-memory replay history. Create one presentation per controller.</p>
+<dl>
+<dt><code>resolve(key)</code></dt><dd>Required. Return the current element for a stable string key, or <code>null</code> if unavailable.</dd>
+<dt><code>renderer</code></dt><dd>Optional. Use <a href="#renderer">cursorRenderer()</a> to customize the built-in cursor, or supply your own renderer. The compatibility alias <code>presentation</code> can be used in place of <code>renderer</code>.</dd>
+<dt><code>speed</code>, <code>muted</code>, <code>reducedMotion</code></dt><dd>Defaults are <code>'auto'</code>, <code>true</code> and the browser’s reduced-motion preference. The preference is sampled at the start of each batch.</dd>
+<dt><code>onProgress(change, paint, replay)</code></dt><dd>Optional frame feedback. The built-in cursor reports visibility and sets <code>paint.applied</code> at contact.</dd>
+<dt><code>onResult(result)</code></dt><dd>Optional. Receives the action IDs and presentation status. An observer should leave application state alone.</dd>
+</dl>
+<h3 id="controller">Controller methods</h3>
+<table><thead><tr><th>Method</th><th>Behavior</th></tr></thead><tbody>
+<tr><td><code>feed(event | batch)</code></td><td>Validate an event or an array of committed actions. Return a promise for a <code>Result</code>.</td></tr>
+<tr><td><code>resolve(key)</code></td><td>Return the live target and clipping bounds, or <code>null</code>.</td></tr>
+<tr><td><code>watch(key, listener)</code></td><td>Report the initial target synchronously and subsequent changes on animation frames. Call the returned function to stop.</td></tr>
+<tr><td><code>replay()</code></td><td>Play the last successful batch against current targets. Returns a promise.</td></tr>
+<tr><td><code>pause()</code>, <code>resume()</code></td><td>Freeze and continue the active playhead and queue. Target watchers keep observing layout.</td></tr>
+<tr><td><code>setSpeed(value)</code></td><td>Change playback speed while running, including during replay.</td></tr>
+<tr><td><code>setMuted(boolean)</code>, <code>unlockAudio()</code></td><td>Forward audio controls to custom renderers that support sound. The built-in renderers are silent.</td></tr>
+<tr><td><code>cancel()</code></td><td>Stop current and queued work. Close pending action IDs. Retain the last successful batch.</td></tr>
+<tr><td><code>dispose()</code></td><td>Release animations, overlays, watchers, audio and playback state. Safe to call twice.</td></tr>
+</tbody></table>
+<h3 id="effects"><code>hostEffects(effect) → Presentation</code></h3>
+<p>For custom non-cursor effects only, return a finite Web Animation from <code>effect(target, change, replay)</code>. The library takes control of its playhead. Effects can last up to 60 seconds. On completion or cancellation their temporary styles are removed. The application's saved DOM provides the final appearance. A remounted target may call this function again, so keep it free of writes.</p>
+<h3 id="renderer">Renderers</h3>
+<p><code>cursorRenderer({ label: &quot;Review&quot; })</code> draws a silent named pointer without external styles, artwork or scripts. A label can also be a function of the change and batch index.</p>
+<p>For a custom renderer, implement <code>play(context)</code>. Return a playback with <code>finished</code>, <code>pause</code>, <code>resume</code>, <code>cancel</code>, <code>setSpeed</code> and <code>setMuted</code>. The context supplies committed changes, a live resolver, initial settings and the previous successful record on replay. Clean up before finishing. See the installed <code>INTEGRATION.md</code> for the complete API.</p>
+<h2 id="events">Events<a class="anchor" href="#events">¶</a></h2>
+<pre>await swarm.feed({ type: 'started', id: 'write-27' });
+await swarm.feed({ type: 'failed', id: 'write-27' });
+
+// A different, confirmed write produced two visible changes.
+await swarm.feed([
+  { type: 'committed', id: 'write-28', target: 'status', kind: 'style' },
+  { type: 'committed', id: 'write-29', target: 'summary',
+    kind: 'text', text: 'Shipped', dependsOn: ['write-28'] }
+]);</pre>
+<p><code>started</code> is optional. Give each logical action a unique string ID and every retry a fresh ID. Send <code>committed</code> after a successful write and DOM update. <code>failed</code> terminates the attempt without playback. A batch contains 1–1600 committed events in dependency order. Each dependency names a distinct earlier ID. The SDK rejects cycles, duplicate IDs within a batch, mixed finalized and new actions, unsupported fields and coordinate payloads.</p>
+<p>Required fields for a committed change are <code>type</code>, <code>id</code>, <code>kind</code> and <code>target</code>. Keys and IDs have a 256-character limit. The event kinds are <code>box</code>, <code>line</code>, <code>text</code>, <code>style</code>, <code>asset</code>, <code>move</code>, <code>resize</code>, <code>duplicate</code> and <code>remove</code>. Set <code>source</code> to a second live key for moves, resizes and duplicates. Use <code>isNew</code>, <code>beforeText</code> and <code>text</code> for typing. Each text field accepts up to 32,000 characters. Keep a temporary visual anchor for a removed item until playback completes.</p>
+<p><code>Result</code> contains <code>ids</code> and <code>status</code>. Successful presentations return <code>played</code> or <code>replayed</code>. Other outcomes are <code>pending</code>, <code>failed</code>, <code>duplicate</code>, <code>unresolved</code>, <code>cancelled</code> and <code>empty</code>. Invalid events reject the promise. A presentation error after a successful database write should never repeat that write.</p>
+<h2 id="targets">Targeting<a class="anchor" href="#targets">¶</a></h2>
+<p><code>resolveTarget(element)</code> measures a connected element. The returned <code>Target</code> contains <code>element</code>, <code>x</code>, <code>y</code>, <code>width</code>, <code>height</code>, <code>clip</code> and <code>visible</code>. Measurements use CSS pixels in the mounting window. Translation, scale, scroll, iframe borders and ancestor clipping are included. Axis-aligned frames are supported. Rotated and skewed frames require a host adapter.</p>
+<p><code>inFrame(frame, selector)</code> requires exactly <code>sandbox="allow-same-origin"</code> and access to the same-origin document. It rejects ambiguous matches, cross-origin documents and other sandbox settings. Bind trusted selectors to stable application keys. Keep an absent target unresolved until the host renders it.</p>
+<pre>import { inFrame } from '@divsonar/swarm-cursor';
+
+const preview = document.querySelector('iframe[title="Generated website"]');
+const title = () =&gt; inFrame(preview, '[data-site-id="courtyard-title"]');</pre>
+<h2 id="replay">Replay and timing<a class="anchor" href="#replay">¶</a></h2>
+<p>Replay repeats the last successfully played batch on this mount and resolves the current targets. It never calls your save handler. Concurrent replay requests share one promise.</p>
+<p><code>PLAYBACK_SPEEDS</code> contains 1, 2, 3, 5, 8, 10, <code>auto</code> and <code>instant</code>. Built-in Auto uses natural time. Instant and reduced motion validate anchors without drawing the cursor.</p>
+<h2 id="trouble">Troubleshooting<a class="anchor" href="#trouble">¶</a></h2>
+<dl><dt>My result says <code>unresolved</code>.</dt><dd>Wait for the DOM update. Check the stable key, visibility, clipping and current page. Bring the target into view before sending the event.</dd>
+<dt>My next write returns <code>duplicate</code>.</dt><dd>Use a new action ID per save. The target key can remain the same.</dd>
+<dt>The optional file was rejected.</dt><dd>Use the unmodified raw file from the exact revision. If browser policy blocks local blob modules, keep that policy and the built-in renderer.</dd>
+<dt>Replay returns <code>empty</code>.</dt><dd>Complete a visible committed batch on this mount first.</dd>
+<dt>My effect vanished on completion.</dt><dd>Render the final saved value in your application. Use the animation only to draw attention to the change.</dd></dl>
+</main>
+</div>
+<div class="related foot"><a href="../">Swarm Cursor</a> &raquo; 0.3.1 documentation <a class="next" href="#install">Back to installation</a></div>
+
+
+</body></html>

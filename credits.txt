@@ -1,0 +1,19 @@
+Swarm Cursor SDK v0.3.1
+
+Holden Han / Divsonar created the SDK, the built-in renderer and the optional adapter.
+The SDK source is publicly viewable. No license is granted.
+https://github.com/Divsonar/swarm-cursor-sdk/blob/v0.3.1/NOTICE.md
+
+Joel Califa created the original Swarm.
+https://github.com/califa/swarm-site
+
+Dhvanil Patel created Swarm Rebuild, the extension supported by the optional adapter.
+https://github.com/DhvanilPatel/swarm-cursors
+
+The homepage and app recordings show the original runtime. It is not included in
+the SDK or served as code by this site. Credit does not grant permission to
+redistribute anyone’s work.
+
+Inter Tight
+Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight)
+The SIL Open Font License 1.1 applies to the font. See home/intertight-OFL.txt.

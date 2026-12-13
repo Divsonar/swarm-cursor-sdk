@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swarm Cursor quickstart</title>
+<link rel="icon" href="./home/favicon.svg">
+<h1>Local tally</h1>
+<p>Built-in renderer · <a href="./docs/#quickstart">Quickstart</a> · <a href="./">Swarm Cursor</a></p>
+<h2><span id="count">Saved items · <output id="tally">0</output></span></h2>
+<button id="save">Save tally</button>
+<button id="replay" disabled>Replay</button>
+<p id="receipt" role="status">Save once and replay the cursor without changing the tally.</p>
+<script type="module" src="./tally.js"></script>

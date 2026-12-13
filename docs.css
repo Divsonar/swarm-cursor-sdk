@@ -1,0 +1,31 @@
+*{box-sizing:border-box}
+body{margin:0;background:white;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#303030}
+a{color:#165887;text-decoration:none}
+a:hover,a:focus{text-decoration:underline}
+.related{padding:6px 16px;background:#f0f3f5;color:#425361;font-size:14px;border-bottom:1px solid #ccd5da}
+.next{float:right}
+.document{display:grid;grid-template-columns:224px minmax(0,880px);gap:26px;max-width:1270px;margin:0 auto;padding:16px 20px 44px}
+aside{border-right:1px solid #d0d8dd;font-size:14px;padding:0 15px 0 4px}
+aside h2{font:normal 18px Georgia,serif;color:#294d67;margin:16px 0 6px}
+aside a{display:block;padding:1px 0}
+aside ul{list-style:none;padding-left:17px;margin:2px 0}
+main{min-width:0}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:normal;color:#20435c}
+h1,main h2{background:#f2f3f4;padding:4px 8px;border-bottom:1px solid #ccc;line-height:1.35}
+h1{font-size:31px;margin:12px 0}
+main h2{margin:30px 0 12px;font-size:24px}
+h3{font-size:20px;margin:19px 0 7px}
+p{margin:12px 0}
+code,pre{font-family:Consolas,"Courier New",monospace;font-size:.94em}
+code{background:#f4f5f4;padding:1px 3px;overflow-wrap:anywhere}
+pre{border:1px solid #c7d5ba;background:#f3f9e9;padding:11px 14px;line-height:1.46;overflow-x:auto;tab-size:2}
+dt{font-weight:bold;margin:11px 0 2px}
+dd{margin:0 0 7px 27px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;vertical-align:top;border:1px solid #c7d1da;padding:6px 9px}
+th{background:#e8eff3}
+td:first-child{width:32%}
+.anchor{font-size:18px;color:#6c879b;visibility:hidden;margin-left:8px}
+h2:hover .anchor,h2:target .anchor{visibility:visible}
+.foot{border-top:1px solid #ccd5da}
+@media(max-width:760px){.document{display:block;padding:10px 14px 30px}aside{border-right:0;border-bottom:1px solid #ccc;padding:0 0 12px}aside a,aside ul,aside li{display:inline;padding:0 5px 0 0}aside ul{display:none}aside h2{margin-top:7px;font-size:16px}.next{display:none}.related{padding:6px 12px;font-size:13px}h1{font-size:27px}body{font-size:14px}td,th{padding:5px}dd{margin-left:15px}}

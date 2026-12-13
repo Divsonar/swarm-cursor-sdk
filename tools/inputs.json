@@ -1,0 +1,11 @@
+{
+  "src/index.ts": "a90e2d7be80caef4ca34d282095e963a22ad409aabfc16b9f5d5fa723e1ad08f",
+  "src/types.ts": "791949b6437b03b50abd40c8e406c4cfc854b3eb6d95cb40aecd5100eaa990ae",
+  "src/targets.ts": "e693bfc025ecb56d8da1ab85236af0468820e347d20aad84161b8d7caf6b7fb8",
+  "src/projection.ts": "900ba071677cd3b1df1a7de6da5c00189725f96e2da4149250be81108496abb9",
+  "src/host.ts": "74e3cee71d60252a11de8dae958f9e2a84c068615b8440573213cccc0d034b5c",
+  "src/cursor.ts": "b19428cd66f07b505e0ccfa19215ab708e6e9e8a9b2c7600cff35086b5d4791a",
+  "src/original.ts": "3b1de9fb9fbde3591912ee7a7116158a378a91de3e835482a546de818fbb9f8a",
+  "smoke/index.html": "aab09b1346b59ae8bb621425bd61fd55bf1f1ce2a8e636b2f9ecf76ebf0825be",
+  "smoke/serve.mjs": "7b2b7a7d92fd81834b1117e3d17eb9c0d1be60b8b608132106b89b07faf26c0f"
+}

@@ -1,0 +1,53 @@
+{
+  "name": "@divsonar/swarm-cursor",
+  "version": "0.3.1",
+  "description": "Show named cursors for committed edits and replay them against live browser targets.",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "sideEffects": false,
+  "types": "./core/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./core/index.d.ts",
+      "import": "./core/index.js"
+    },
+    "./original": {
+      "types": "./core/original.d.ts",
+      "import": "./core/original.js"
+    },
+    "./guide": "./INTEGRATION.md",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "core/index.js",
+    "core/index.d.ts",
+    "core/types.js",
+    "core/types.d.ts",
+    "core/targets.js",
+    "core/targets.d.ts",
+    "core/projection.js",
+    "core/projection.d.ts",
+    "core/host.js",
+    "core/host.d.ts",
+    "core/cursor.js",
+    "core/cursor.d.ts",
+    "core/original.js",
+    "core/original.d.ts",
+    "README.md",
+    "INTEGRATION.md",
+    "NOTICE.md",
+    "smoke/index.html",
+    "smoke/serve.mjs"
+  ],
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "pack:sdk": "node tools/pack.mjs",
+    "test": "node tools/pack.mjs && node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.2",
+    "typescript": "5.9.3"
+  },
+  "packageManager": "pnpm@11.25.0"
+}

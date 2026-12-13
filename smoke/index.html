@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swarm Cursor · Browser smoke test</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; color: #172644; background: #f6f8fb; font: 16px/1.5 system-ui, sans-serif }
+  main { margin: 9vh auto; width: min(36rem, 92%); background: white; padding: clamp(18px,5vw,40px); border: 1px solid #d8e0ef; border-radius: 14px }
+  h1 { margin: 0; font-size: 1.55rem; letter-spacing: -.035em }
+  p { margin: .5rem 0 1.4rem; color: #4b5970 }
+  label { display: block; font-weight: 600; margin-top: 1rem }
+  button, select, input { max-width: 100%; font: inherit }
+  button, select { border: 1px solid #b7c3db; border-radius: 7px; padding: .65rem .9rem }
+  select { margin-top: .35rem; width: 100%; background: white; color: inherit }
+  button { color: white; background: #174bb4; border-color: #174bb4; cursor: pointer; font-weight: 600 }
+  button:disabled { opacity: .68; cursor: wait }
+  input { margin-top: .55rem }
+  section { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 1.5rem 0; min-height: 105px; border-block: 1px solid #dee4ef }
+  output { font: 600 1.7rem/1.3 ui-monospace, monospace; padding: .4rem 1rem; border-radius: 8px; background: #eff5ff; color: #133870 }
+  #status { margin: .85rem 0 0; font-size: .94rem; min-height: 3em; overflow-wrap: anywhere }
+  [data-result="pass"] { color: #086345 }
+  [data-result="error"] { color: #a12c23 }
+  @media (max-width: 480px) { main { margin: 3vh auto } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Swarm Cursor</h1>
+  <p>Save one edit, then watch the cursor replay it. The count should increase only once.</p>
+  <label for="renderer">Renderer</label>
+  <select id="renderer">
+    <option value="core">Built-in cursor</option>
+    <option value="original">Original runtime</option>
+  </select>
+  <div hidden id="picker">
+    <label for="runtime">Local swarm.js</label>
+    <input type="file" id="runtime" accept=".js" aria-describedby="permission">
+    <p id="permission">Choose the authorized, unmodified file. It stays in this tab.</p>
+  </div>
+  <section aria-label="Sample edit">
+    <span>Saved edits</span>
+    <output id="count">0</output>
+  </section>
+  <button type="button" id="run">Run smoke test</button>
+  <p id="status" role="status" aria-live="polite"></p>
+</main>
+<script type="module">
+  import { mount, cursorRenderer } from '../core/index.js'
+
+  const find = id => document.getElementById(id)
+  const mode = find('renderer')
+  const picker = find('runtime')
+  const run = find('run')
+  const count = find('count')
+  const key = 'swarm-smoke-count'
+  function show(text, result = '') {
+    find('status').dataset.result = result
+    find('status').textContent = text
+  }
+  try {
+    count.value = localStorage.getItem(key) || '0'
+  } catch {
+    show('Allow local storage for this test to save a count.', 'error')
+  }
+
+  function selectMode() {
+    find('picker').hidden = mode.value !== 'original'
+    picker.value = ''
+    show(mode.value === 'original' ? 'Choose your authorized swarm.js before running.' : '')
+  }
+  mode.onchange = selectMode
+  picker.onchange = () => show('')
+  window.addEventListener('pageshow', () => {
+    find('picker').hidden = mode.value !== 'original'
+  })
+
+  run.onclick = async () => {
+    run.disabled = mode.disabled = picker.disabled = true
+    let swarm
+    try {
+      let renderer
+      if (mode.value === 'original') {
+        const file = picker.files[0]
+        if (!file) throw new Error('Choose a local swarm.js file before running the test.')
+        show('Checking the selected file…')
+        const { originalRenderer } = await import('../core/original.js')
+        renderer = await originalRenderer(file)
+      } else {
+        renderer = cursorRenderer({ label: 'Review' })
+      }
+      const visited = new Set()
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+      swarm = mount({
+        resolve: find, renderer, reducedMotion: reduced,
+        onProgress(change, paint, replay) {
+          if (change.target === 'count' && paint.visible && paint.applied) visited.add(replay)
+        }
+      })
+
+      const next = String(Number(count.value) + 1)
+      localStorage.setItem(key, next)
+      count.value = next
+      count.scrollIntoView({ block: 'nearest' })
+      show('Saved one edit. Showing the cursor…')
+      const edit = await swarm.feed({ type: 'committed', kind: 'text', id: 'save-' + next, target: 'count' })
+      if (edit.status !== 'played') throw new Error('The edit was saved. Keep the count visible during playback.')
+      show('Replaying the same edit…')
+      const replay = await swarm.replay()
+      if (replay.status !== 'replayed' || count.value !== next || localStorage.getItem(key) !== next) {
+        throw new Error('The replay or saved count did not match the original edit.')
+      }
+      if (!reduced && visited.size !== 2) throw new Error('The cursor did not reach the count on both passes.')
+      show('Passed · 1 save, 1 replay.' + (reduced ? ' Motion skipped by system preference.' : ''), 'pass')
+    } catch (error) {
+      show(error.name === 'SecurityError' ? 'Allow local storage for the demo count.' : error.message, 'error')
+    } finally {
+      swarm?.dispose()
+      run.disabled = mode.disabled = picker.disabled = false
+    }
+  }
+</script>
+</body>
+</html>

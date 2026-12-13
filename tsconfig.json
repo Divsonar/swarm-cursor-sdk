@@ -1,0 +1,38 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": [
+      "ES2024",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "strict": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noEmitOnError": true,
+    "declaration": true,
+    "declarationMap": false,
+    "skipLibCheck": false,
+    "rootDir": "src",
+    "outDir": "core",
+    "types": [],
+    "sourceMap": false,
+    "inlineSources": false,
+    "inlineSourceMap": false,
+    "removeComments": false,
+    "newLine": "lf"
+  },
+  "files": [
+    "src/index.ts",
+    "src/types.ts",
+    "src/targets.ts",
+    "src/projection.ts",
+    "src/host.ts",
+    "src/cursor.ts",
+    "src/original.ts"
+  ]
+}

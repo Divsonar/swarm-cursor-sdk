@@ -1,0 +1,9 @@
+node_modules/
+core/
+artifacts/
+*.tgz
+*.map
+*.log
+*.tsbuildinfo
+.env*
+swarm.js
